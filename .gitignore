@@ -6,3 +6,11 @@ design-md/
 Thumbs.db
 .vscode/
 node_modules/
+
+# Ghi chú và công cụ nội bộ, không public
+DANH-GIA-DEMO.md
+DESIGN.md
+AGENTS.md
+.github/
+.impeccable/
+.claude/
