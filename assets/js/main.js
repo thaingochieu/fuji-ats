@@ -126,7 +126,7 @@
     </ul></div>
     <div><h2>Liên hệ</h2><ul class="footer-contact">
       <li>${icon("pin")}<span>${esc(C.address)}</span></li>
-      <li>${icon("phone")}<span><a href="${tel(0)}">${esc(C.phones[0].label)}</a><br><a href="${tel(1)}">${esc(C.phones[1].label)}</a></span></li>
+      <li>${icon("phone")}<span class="phone-pair"><a href="${tel(0)}">${esc(C.phones[0].label)}</a><a href="${tel(1)}">${esc(C.phones[1].label)}</a></span></li>
       <li>${icon("mail")}<a href="mailto:${C.email}">${esc(C.email)}</a></li>
       <li>${icon("message")}<a href="${C.zalo}" target="_blank" rel="noopener">Nhắn Zalo<span class="sr-only"> (mở tab mới)</span></a></li>
       ${C.hours ? `<li>${icon("clock")}<span>${esc(C.hours)}</span></li>` : ""}
