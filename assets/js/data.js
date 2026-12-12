@@ -24,7 +24,7 @@ window.FUJI = {
     mapQuery: "HUD3 Tower 121-123 Tô Hiệu, Hà Đông, Hà Nội",
     /* Theo ảnh bìa trang Facebook */
     headline: "Tổng kho thang máy",
-    values: ["Uy tín", "Chất lượng", "An toàn", "Đẳng cấp"],
+    values: ["An toàn", "Sang trọng", "Đẳng cấp"],
     customize: "Tùy chỉnh linh hoạt cho mọi công trình"
   },
 

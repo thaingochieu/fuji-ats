@@ -35,6 +35,7 @@
     check: '<path d="M20 6 9 17l-5-5"/>',
     image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
     message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
     external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
     ruler: '<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
@@ -67,7 +68,7 @@
   <span class="topbar-links">
     <a class="topbar-hotline" href="${tel(0)}">${icon("phone")}Hotline ${esc(C.phones[0].label)}</a>
     <a href="mailto:${C.email}">${icon("mail")}${esc(C.email)}</a>
-    <a href="${C.facebook}" target="_blank" rel="noopener">${icon("external")}Facebook<span class="sr-only"> (mở tab mới)</span></a>
+    <a href="${C.facebook}" target="_blank" rel="noopener">${icon("facebook")}Facebook<span class="sr-only"> (mở tab mới)</span></a>
   </span>
 </div></div>
 <header class="site-header"><div class="container header-row">
@@ -122,7 +123,6 @@
       <li><a href="du-toan.html">Dự toán kinh phí</a></li>
       <li><a href="blog.html">Kiến thức thang máy</a></li>
       <li><a href="phan-hoi.html">Gửi phản hồi</a></li>
-      <li><a href="lien-he.html">Liên hệ</a></li>
     </ul></div>
     <div><h2>Liên hệ</h2><ul class="footer-contact">
       <li>${icon("pin")}<span>${esc(C.address)}</span></li>
@@ -134,7 +134,6 @@
   </div>
   <div class="footer-base">
     <span>© ${new Date().getFullYear()} ${esc(C.name)}. ${esc(C.slogan)}.</span>
-    <a href="${C.facebook}" target="_blank" rel="noopener">Facebook Thang máy fuji ATS<span class="sr-only"> (mở tab mới)</span></a>
   </div>
 </div></footer>
 <div class="fab-stack">
@@ -161,7 +160,7 @@
     <h3>${esc(p.name)}</h3>
     <p>${esc(p.note)}</p>
     <dl class="spec-mini"><div><dt>Tải trọng</dt><dd>${esc(p.load)}</dd></div><div><dt>Điểm dừng</dt><dd>${esc(p.stops)}</dd></div></dl>
-    <p class="price">Giá tham khảo từ <strong>${esc(p.ref.replace("~", ""))}</strong><small>Chờ Fuji ATS xác nhận sau khảo sát</small></p>
+    <p class="price">Giá tham khảo từ <strong>${esc(p.ref.replace("~", ""))}</strong><small>Báo giá chính thức sau khảo sát</small></p>
     <div class="card-actions"><a class="btn btn--sm" href="bao-gia.html?type=${p.id}">Nhận báo giá<span class="sr-only"> ${esc(p.name)}</span></a>
     <a class="link-arrow" href="du-toan.html?type=${p.id}">Dự toán<span class="sr-only"> ${esc(p.name)}</span>${icon("arrow")}</a></div>
   </div>
@@ -211,7 +210,7 @@
   <td data-label="Tải trọng">${esc(p.load)}</td>
   <td data-label="Điểm dừng">${esc(p.stops)}</td>
   <td data-label="Tốc độ">${esc(p.speed)}</td>
-  ${withPrice ? `<td data-label="Giá tham khảo">${esc(p.ref)}<span class="note">chờ Fuji ATS xác nhận</span></td>` : ""}
+  ${withPrice ? `<td data-label="Giá tham khảo">${esc(p.ref)}</td>` : ""}
   <td class="cell-action"><a class="link-arrow" href="du-toan.html?type=${p.id}">Dự toán<span class="sr-only"> ${esc(p.name)}</span>${icon("arrow")}</a></td>
 </tr>`).join("");
 
@@ -451,7 +450,7 @@
         store.set("fuji-quotes", list);
         const body = `Mã yêu cầu: ${code}\nHọ tên: ${d.name}\nĐiện thoại: ${d.phone}\nLoại công trình: ${d.building}\nNhu cầu: ${d.service}\nSố tầng: ${d.stops || "-"}\nGhi chú: ${d.note || "-"}`;
         showResult($("#quote-result"), `<div class="status status--info"><p><strong>Còn một bước: gửi yêu cầu ${code} tới Fuji ATS</strong></p>
-<p>Trang demo chưa có máy chủ, nên yêu cầu chưa được chuyển đi. Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) hoặc gọi hotline để Fuji ATS nhận được.</p>
+<p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để gửi yêu cầu, hoặc gọi hotline để được tư vấn ngay.</p>
 <div class="btn-row"><a class="btn" href="${mailto("Yêu cầu báo giá thang máy - " + code, body)}">${icon("mail")}Gửi qua email</a>
 <a class="btn btn--secondary" href="${tel()}">${icon("phone")}Gọi ${esc(C.phones[0].label)}</a></div></div>`);
         form.reset();
@@ -512,25 +511,16 @@
 
     feedback() {
       const labels = { 5: "Rất hài lòng", 4: "Hài lòng", 3: "Bình thường", 2: "Chưa hài lòng", 1: "Không hài lòng" };
-      function draw() {
-        const mine = store.get("fuji-reviews", []);
-        $("#review-list").innerHTML = mine.length
-          ? `<p class="caption">Phản hồi quý khách đã gửi từ thiết bị này. Chúng chưa được công bố cho người khác.</p>
-<ul class="review-list mt-6">${mine.map((r) => `<li><blockquote><p>${esc(r.text)}</p></blockquote>
-<p class="caption meta"><span>${esc(r.name)}</span>${r.role ? `<span>${esc(r.role)}</span>` : ""}<span>${r.rating}/5, ${labels[r.rating]}</span><span>${esc(r.date)}</span></p></li>`).join("")}</ul>`
-          : `<div class="empty"><h2>Chưa có đánh giá được công bố</h2>
+      $("#review-list").innerHTML = `<div class="empty"><h2>Chưa có đánh giá được công bố</h2>
 <p class="muted">Fuji ATS sẽ đăng phản hồi của khách hàng khi có sự đồng ý. Quý khách có thể là người đầu tiên chia sẻ trải nghiệm.</p>
 <a class="link-arrow" href="${C.facebook}" target="_blank" rel="noopener">Xem trang Facebook<span class="sr-only"> (mở tab mới)</span>${icon("external")}</a></div>`;
-      }
       setupForm($("#review-form"), (d) => {
-        const r = { name: d.name, role: d.role, rating: Number(d.rating), text: d.text, date: new Date().toLocaleDateString("vi-VN") };
-        const list = store.get("fuji-reviews", []); list.unshift(r); store.set("fuji-reviews", list);
-        draw();
-        showResult($("#review-result"), `<div class="status status--info"><p><strong>Cảm ơn quý khách đã chia sẻ</strong></p>
-<p>Phản hồi mới lưu trên thiết bị này, chưa được chuyển đi. Để Fuji ATS nhận được, <a href="${mailto("Phản hồi khách hàng - " + r.name, `${r.name} (${r.role || "-"})\nĐánh giá: ${r.rating}/5\n${r.text}`)}">gửi bản sao qua email</a>.</p></div>`);
+        const level = labels[Number(d.rating)] || "-";
+        showResult($("#review-result"), `<div class="status status--info"><p><strong>Còn một bước: gửi phản hồi tới Fuji ATS</strong></p>
+<p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để Fuji ATS nhận được phản hồi.</p>
+<div class="btn-row"><a class="btn" href="${mailto("Phản hồi khách hàng - " + d.name, `${d.name} (${d.role || "-"})\nMức độ hài lòng: ${level}\n${d.text}`)}">${icon("mail")}Gửi qua email</a></div></div>`);
         $("#review-form").reset();
       });
-      draw();
     },
 
     contact() {
@@ -538,7 +528,7 @@
       setupForm($("#contact-form"), (d) => {
         const body = `Họ tên: ${d.name}\nĐiện thoại: ${d.phone}\nEmail: ${d.email || "-"}\nChủ đề: ${d.topic}\n\n${d.message}`;
         showResult($("#contact-result"), `<div class="status status--info"><p><strong>Còn một bước: gửi tin nhắn tới Fuji ATS</strong></p>
-<p>Trang demo chưa có máy chủ, nên tin nhắn chưa được chuyển đi. Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) hoặc gọi hotline.</p>
+<p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để gửi tin nhắn, hoặc gọi hotline để được hỗ trợ ngay.</p>
 <div class="btn-row"><a class="btn" href="${mailto("[Website] " + d.topic + " - " + d.name, body)}">${icon("mail")}Gửi qua email</a>
 <a class="btn btn--secondary" href="${tel()}">${icon("phone")}Gọi ${esc(C.phones[0].label)}</a></div></div>`);
       });
