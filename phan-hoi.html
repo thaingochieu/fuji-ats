@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phản hồi khách hàng | Thang Máy Fuji ATS</title>
+<meta name="description" content="Gửi đánh giá và phản hồi về sản phẩm, dịch vụ thang máy Fuji ATS.">
+<meta name="theme-color" content="#17191D">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="feedback">
+<div id="site-header"></div>
+<main id="main" tabindex="-1">
+<section class="page-intro"><div class="container">
+  <nav class="crumbs" aria-label="Vị trí trang"><ol><li><a href="index.html">Trang chủ</a></li><li aria-current="page">Phản hồi</li></ol></nav>
+  <h1>Phản hồi khách hàng</h1>
+  <p class="lead">Ý kiến của quý khách giúp Fuji ATS cải thiện sản phẩm và dịch vụ.</p>
+</div></section>
+<section class="section"><div class="container split">
+  <div id="review-list" aria-live="polite"></div>
+  <div class="panel">
+    <form class="form" id="review-form" aria-labelledby="rf-title" novalidate>
+      <h2 id="rf-title" class="form-title">Gửi đánh giá</h2>
+      <p class="form-note">Mục có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc. Bản demo lưu đánh giá trên trình duyệt này, chưa công khai.</p>
+      <div class="error-summary" hidden></div>
+      <fieldset class="field" data-msg="Vui lòng chọn mức độ hài lòng"><legend>Mức độ hài lòng<span class="req" aria-hidden="true">*</span><span class="sr-only"> (bắt buộc)</span></legend>
+        <div class="choices"><label class="choice"><input type="radio" id="r5" name="rating" value="5" aria-describedby="rating-error"><span>5/5<small>Rất hài lòng</small></span></label><label class="choice"><input type="radio" id="r4" name="rating" value="4" aria-describedby="rating-error"><span>4/5<small>Hài lòng</small></span></label><label class="choice"><input type="radio" id="r3" name="rating" value="3" aria-describedby="rating-error"><span>3/5<small>Bình thường</small></span></label><label class="choice"><input type="radio" id="r2" name="rating" value="2" aria-describedby="rating-error"><span>2/5<small>Chưa hài lòng</small></span></label><label class="choice"><input type="radio" id="r1" name="rating" value="1" aria-describedby="rating-error"><span>1/5<small>Không hài lòng</small></span></label></div><p class="field-error" id="rating-error" hidden></p></fieldset>
+      <div class="form-row">
+        <div class="field"><label for="f-name">Họ và tên<span class="req" aria-hidden="true">*</span><span class="sr-only"> (bắt buộc)</span></label><input class="input" id="f-name" name="name" aria-describedby="f-name-error" data-required data-msg="Vui lòng nhập họ và tên" autocomplete="name" type="text"><p class="field-error" id="f-name-error" hidden></p></div>
+        <div class="field"><label for="f-role">Công trình hoặc vai trò</label><p class="hint" id="f-role-hint">Ví dụ: chủ nhà phố, Hà Đông</p><input class="input" id="f-role" name="role" aria-describedby="f-role-hint f-role-error" type="text"><p class="field-error" id="f-role-error" hidden></p></div>
+      </div>
+      <div class="field"><label for="f-text">Nội dung phản hồi<span class="req" aria-hidden="true">*</span><span class="sr-only"> (bắt buộc)</span></label><textarea class="input" id="f-text" name="text" aria-describedby="f-text-error" data-required data-msg="Vui lòng nhập nội dung phản hồi"></textarea><p class="field-error" id="f-text-error" hidden></p></div>
+      <div><button class="btn" type="submit">Gửi phản hồi</button></div>
+    </form>
+    <div class="mt-6" id="review-result" hidden></div>
+  </div>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự toán kinh phí thang máy | Thang Máy Fuji ATS</title>
+<meta name="description" content="Công cụ ước tính chi phí thang máy theo loại thang, tải trọng, số điểm dừng, xuất xứ và tùy chọn.">
+<meta name="theme-color" content="#17191D">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="calculator">
+<div id="site-header"></div>
+<main id="main" tabindex="-1">
+<section class="page-intro"><div class="container">
+  <nav class="crumbs" aria-label="Vị trí trang"><ol><li><a href="index.html">Trang chủ</a></li><li aria-current="page">Dự toán</li></ol></nav>
+  <h1>Dự toán kinh phí thang máy</h1>
+  <p class="lead">Chọn cấu hình để xem khoảng chi phí tham khảo. Đơn giá trong công cụ là số liệu tham khảo, chờ Fuji ATS xác nhận.</p>
+</div></section>
+<section class="section"><div class="container calc">
+  <form class="panel form" id="calc-form" aria-label="Cấu hình thang máy" onsubmit="return false">
+    <fieldset class="field"><legend>1. Loại thang máy</legend><div class="choices" id="c-type"></div></fieldset>
+    <div class="form-row">
+      <div class="field"><label for="c-cap">2. Tải trọng</label><select class="input" id="c-cap" name="cap"></select></div>
+      <div class="field"><label for="c-stops">3. Số điểm dừng: <span class="range-value" id="c-stops-val">5</span></label>
+        <input type="range" id="c-stops" name="stops" min="2" max="8" value="5" aria-describedby="c-stops-hint">
+        <p class="hint" id="c-stops-hint">Từ 2 đến <span id="c-stops-max">8</span>, tính cả tầng hầm và tum.</p></div>
+    </div>
+    <fieldset class="field"><legend>4. Xuất xứ</legend><div class="choices" id="c-origin"></div></fieldset>
+    <fieldset class="field"><legend>5. Kiểu thang</legend><div class="choices" id="c-machine"></div></fieldset>
+    <div class="form-row">
+      <div class="field"><label for="c-cabin">6. Vật liệu cabin</label><select class="input" id="c-cabin" name="cabin"></select></div>
+      <div class="field"><label for="c-door">7. Cửa tầng</label><select class="input" id="c-door" name="door"></select></div>
+    </div>
+    <fieldset class="field"><legend>8. Hố thang</legend><div class="choices" id="c-shaft"></div></fieldset>
+    <fieldset class="field"><legend>9. Tùy chọn thêm</legend><div class="choices" id="c-extras"></div></fieldset>
+    <div class="field"><label for="c-region">10. Khu vực công trình</label><select class="input" id="c-region" name="region"></select></div>
+    <div><button type="reset" class="btn btn--secondary">Đặt lại cấu hình</button></div>
+  </form>
+  <aside class="result on-dark" aria-labelledby="r-label">
+    <div aria-live="polite" aria-atomic="true">
+      <p class="label" id="r-label">Dự toán tham khảo</p>
+      <p class="total" id="r-total">–</p>
+      <p class="range" id="r-range"></p>
+    </div>
+    <table><caption class="sr-only">Chi phí theo hạng mục</caption><tbody id="r-lines"></tbody></table>
+    <p>Chưa gồm VAT và chi phí xây hố thang. Phạm vi công việc, giá chính thức và thời gian thi công do Fuji ATS báo sau khảo sát.</p>
+    <div class="btn-row"><a class="btn btn--gold" href="bao-gia.html?from=calc">Gửi cấu hình để nhận báo giá</a><a class="btn btn--secondary" href="tel:0942439222">Gọi 0942 439 222</a></div>
+  </aside>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Repo tham khảo bên thứ ba, clone riêng
+design-md/
+
+# Hệ điều hành, editor
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/
