@@ -14,3 +14,8 @@ AGENTS.md
 .github/
 .impeccable/
 .claude/
+
+# Cloudflare Worker
+.wrangler/
+.dev.vars
+.dev.vars.*

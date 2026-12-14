@@ -1,0 +1,45 @@
+# Cloudflare Worker: phục vụ site tĩnh và API form cho Thang Máy Fuji ATS.
+# Hướng dẫn triển khai: TRIEN-KHAI.md
+name = "fuji-ats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+not_found_handling = "404-page"
+# Giữ nguyên đuôi .html như các liên kết trong site (không tự chuyển hướng).
+html_handling = "none"
+# API và trang quản trị đi qua Worker trước để kiểm tra quyền.
+run_worker_first = ["/", "/api/*", "/admin", "/admin/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fuji-ats"
+# Thay bằng id thật sau khi chạy: npx wrangler d1 create fuji-ats --location apac
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[send_email]]
+name = "NOTIFY"
+# Địa chỉ nhận phải được xác minh trong Email Routing của domain.
+destination_address = "thangmayfujiats@gmail.com"
+
+[[ratelimits]]
+name = "FORM_LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+[triggers]
+# 03:00 UTC ngày 1 hằng tháng: xóa yêu cầu đã đóng/spam quá hạn lưu.
+crons = ["0 3 1 * *"]
+
+[vars]
+NOTIFY_TO = "thangmayfujiats@gmail.com"
+# Địa chỉ gửi phải thuộc domain đã bật Email Routing, ví dụ website@fujiats.vn
+NOTIFY_FROM = ""
+RETENTION_MONTHS = "24"
+# Cloudflare Access: điền sau khi tạo application cho /admin
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Bí mật đặt bằng: npx wrangler secret put TURNSTILE_SECRET / IP_SALT

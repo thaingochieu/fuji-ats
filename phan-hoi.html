@@ -34,6 +34,8 @@
         <div class="field"><label for="f-role">Công trình, khu vực</label><input class="input" id="f-role" name="role" aria-describedby="f-role-error" type="text"><p class="field-error" id="f-role-error" hidden></p></div>
       </div>
       <div class="field"><label for="f-text">Nội dung phản hồi<span class="req" aria-hidden="true">*</span><span class="sr-only"> (bắt buộc)</span></label><textarea class="input" id="f-text" name="text" aria-describedby="f-text-error" data-required data-msg="Vui lòng nhập nội dung phản hồi"></textarea><p class="field-error" id="f-text-error" hidden></p></div>
+      <label class="check check--plain" for="f-publish"><input type="checkbox" id="f-publish" name="publish_consent"><span>Đồng ý cho Fuji ATS đăng phản hồi này (kèm họ tên và khu vực) lên website.</span></label>
+      <div class="field field--check"><label class="check" for="f-consent"><input type="checkbox" id="f-consent" name="consent" aria-describedby="f-consent-error" data-required data-msg="Vui lòng đồng ý để Fuji ATS xử lý phản hồi"><span>Tôi đồng ý để Fuji ATS lưu và xử lý phản hồi này, theo <a class="text-link" href="chinh-sach-bao-mat.html">chính sách bảo mật</a>.<span class="req" aria-hidden="true">*</span><span class="sr-only"> (bắt buộc)</span></span></label><p class="field-error" id="f-consent-error" hidden></p></div>
       <div><button class="btn" type="submit">Gửi phản hồi</button></div>
     </form>
     <div class="mt-6" id="review-result" hidden></div>

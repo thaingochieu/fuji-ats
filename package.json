@@ -1,0 +1,16 @@
+{
+  "name": "fuji-ats",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --ip 127.0.0.1",
+    "db:migrate:local": "wrangler d1 migrations apply fuji-ats --local",
+    "db:migrate:remote": "wrangler d1 migrations apply fuji-ats --remote",
+    "test": "vitest run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

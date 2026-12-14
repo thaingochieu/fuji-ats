@@ -25,7 +25,9 @@ window.FUJI = {
     /* Theo ảnh bìa trang Facebook */
     headline: "Tổng kho thang máy",
     values: ["An toàn", "Sang trọng", "Đẳng cấp"],
-    customize: "Tùy chỉnh linh hoạt cho mọi công trình"
+    customize: "Tùy chỉnh linh hoạt cho mọi công trình",
+    /* Site key Cloudflare Turnstile (công khai). Để trống thì form gửi bằng email soạn sẵn như trước. */
+    turnstileSiteKey: ""
   },
 
   /* Thông số là dải phổ biến của từng dòng thang; giá là số tham khảo, chờ Fuji ATS xác nhận. */

@@ -1,0 +1,12 @@
+# Chỉ public các file của website. Mọi thứ khác không được phục vụ.
+.*
+node_modules
+src
+test
+migrations
+design-md
+*.md
+*.toml
+*.json
+*.config.js
+package-lock.json

@@ -134,6 +134,7 @@
   </div>
   <div class="footer-base">
     <span>© ${new Date().getFullYear()} ${esc(C.name)}. ${esc(C.slogan)}.</span>
+    <a href="chinh-sach-bao-mat.html">Chính sách bảo mật</a>
   </div>
 </div></footer>
 <div class="fab-stack">
@@ -232,6 +233,7 @@
       const fs = el.closest("fieldset");
       return el.form.querySelector(`input[name="${el.name}"]:checked`) ? "" : (fs.dataset.msg || "Vui lòng chọn một mục");
     }
+    if (el.type === "checkbox") return el.hasAttribute("data-required") && !el.checked ? (el.dataset.msg || "Vui lòng đánh dấu mục này") : "";
     const v = el.value.trim();
     if (el.hasAttribute("data-required") && !v) return el.dataset.msg || "Vui lòng điền mục này";
     if (v && el.type === "tel" && !/^(\+?84|0)\d{9,10}$/.test(v.replace(/[\s.-]/g, ""))) return "Số điện thoại chưa đúng, ví dụ 0942 439 222";
@@ -269,7 +271,7 @@
     };
     form.addEventListener("focusout", (e) => {
       const el = e.target;
-      if (!el.matches("input, select, textarea") || el.type === "radio" || !el.closest(".field")?.querySelector(".field-error")) return;
+      if (!el.matches("input, select, textarea") || el.type === "radio" || el.type === "checkbox" || !el.closest(".field")?.querySelector(".field-error")) return;
       if (el.value.trim() || el.dataset.touched) { el.dataset.touched = "1"; showErr(el, fieldMsg(el)); }
     });
     form.addEventListener("input", (e) => {
@@ -278,7 +280,7 @@
     });
     form.addEventListener("change", (e) => {
       const el = e.target;
-      if (el.type === "radio" && el.closest(".field")?.classList.contains("is-invalid")) showErr(el, fieldMsg(el));
+      if ((el.type === "radio" || el.type === "checkbox") && el.closest(".field")?.classList.contains("is-invalid")) showErr(el, fieldMsg(el));
     });
     form.addEventListener("click", (e) => {
       const a = e.target.closest(".error-summary a");
@@ -299,8 +301,105 @@
         return;
       }
       sum.hidden = true; sum.innerHTML = "";
-      onValid(formData(form));
+      if (form.getAttribute("aria-busy") === "true") return;
+      const btn = $("button[type=submit]", form);
+      const label = btn.textContent;
+      form.setAttribute("aria-busy", "true");
+      btn.disabled = true; btn.textContent = "Đang gửi…";
+      Promise.resolve(onValid(formData(form))).finally(() => {
+        form.removeAttribute("aria-busy");
+        btn.disabled = false; btn.textContent = label;
+      });
     });
+  }
+
+  /* ---------- Gửi form tới máy chủ ---------- */
+  const TURNSTILE_TEST_KEY = "1x00000000000000000000AA";
+  const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const siteKey = isLocal ? TURNSTILE_TEST_KEY : C.turnstileSiteKey;
+  const widgets = new WeakMap();
+
+  /* Thêm ô chống spam (ẩn với người dùng) và Turnstile vào form. Không có site key thì form dùng email như trước. */
+  function protectForm(form) {
+    form.insertAdjacentHTML("afterbegin", '<div class="hp-field" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>');
+    if (!siteKey) return;
+    const box = document.createElement("div");
+    box.className = "turnstile-box";
+    $("button[type=submit]", form).parentElement.before(box);
+    const render = () => widgets.set(form, window.turnstile.render(box, {
+      sitekey: siteKey, appearance: "interaction-only", language: "vi", "response-field": false
+    }));
+    if (window.turnstile) return render();
+    (window.__tsQueue = window.__tsQueue || []).push(render);
+    if (!$("script[data-turnstile]")) {
+      window.__tsReady = () => window.__tsQueue.splice(0).forEach((f) => f());
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady";
+      s.async = true; s.defer = true; s.dataset.turnstile = "";
+      document.head.appendChild(s);
+    }
+  }
+
+  /* Chờ token Turnstile tối đa 8 giây. */
+  async function turnstileToken(form) {
+    const id = widgets.get(form);
+    if (id === undefined || !window.turnstile) return "";
+    for (let i = 0; i < 40; i++) {
+      const t = window.turnstile.getResponse(id);
+      if (t) return t;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return "";
+  }
+
+  /* Trả { ok, code } khi máy chủ đã lưu; { errors } khi dữ liệu sai; { limited } khi gửi quá nhiều; null khi không gửi được. */
+  async function submitRequest(form, type, data) {
+    if (!siteKey) return null;
+    const { website, ...rest } = data;
+    try {
+      const res = await fetch("/api/requests", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...rest, website: website || "", type, turnstile: await turnstileToken(form) })
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.code) return { ok: true, code: out.code };
+      if (res.status === 422 && out.errors) return { errors: out.errors };
+      if (res.status === 429) return { limited: true };
+      return null;
+    } catch {
+      return null;
+    } finally {
+      const id = widgets.get(form);
+      if (id !== undefined && window.turnstile) window.turnstile.reset(id);
+    }
+  }
+
+  /* Hiện lỗi máy chủ trả về ngay cạnh trường tương ứng. */
+  function showServerErrors(form, errors) {
+    const sum = $(".error-summary", form);
+    const items = Object.entries(errors).map(([k, m]) => {
+      const el = form.elements[k];
+      const first = el && (el.length && !el.tagName ? el[0] : el);
+      if (first) showErr(first, m);
+      return first?.id ? `<li><a href="#${first.id}">${esc(m)}</a></li>` : `<li>${esc(m)}</li>`;
+    });
+    sum.hidden = false;
+    sum.innerHTML = `<p class="error-summary__title" tabindex="-1">Có ${items.length} mục cần sửa trước khi gửi</p><ul>${items.join("")}</ul>`;
+    $(".error-summary__title", sum).focus();
+  }
+
+  const callBtn = () => `<a class="btn btn--secondary" href="${tel()}">${icon("phone")}Gọi ${esc(C.phones[0].label)}</a>`;
+  const limitedHtml = () => `<div class="status status--info"><p><strong>Quý khách vừa gửi nhiều lần liên tiếp</strong></p>
+<p>Vui lòng thử lại sau ít phút, hoặc gọi hotline để được hỗ trợ ngay.</p><div class="btn-row">${callBtn()}</div></div>`;
+
+  /* Gửi form; lỗi kết nối thì chuyển sang email soạn sẵn. */
+  async function deliver(form, type, data, box, { success, fallback }) {
+    const r = await submitRequest(form, type, data);
+    if (r?.errors) return showServerErrors(form, r.errors);
+    if (r?.limited) return showResult(box, limitedHtml());
+    showResult(box, r?.ok ? success(r.code) : fallback());
+    form.reset();
   }
   function showResult(box, html) {
     box.innerHTML = html;
@@ -443,18 +542,20 @@
         box.innerHTML = `<p><strong>Cấu hình từ công cụ dự toán</strong></p><p>${esc(calc.type)} ${esc(calc.cap)}, ${calc.stops} điểm dừng, ${esc(calc.origin)}, ${esc(calc.machine)}, cabin ${esc(calc.cabin)}. Dự toán tham khảo: ${esc(calc.estimate)}.</p>`;
         form.note.value = `Cấu hình dự toán: ${calc.type} ${calc.cap}, ${calc.stops} điểm dừng, ${calc.origin}, ${calc.machine}, cabin ${calc.cabin}, ${calc.door}, ${calc.shaft}; tùy chọn: ${calc.extras}; khu vực: ${calc.region}. Dự toán tham khảo: ${calc.estimate}.`;
       }
-      setupForm(form, (d) => {
-        const code = "FA" + Date.now().toString(36).toUpperCase().slice(-6);
-        const list = store.get("fuji-quotes", []);
-        list.unshift({ code, at: new Date().toISOString(), ...d });
-        store.set("fuji-quotes", list);
-        const body = `Mã yêu cầu: ${code}\nHọ tên: ${d.name}\nĐiện thoại: ${d.phone}\nLoại công trình: ${d.building}\nNhu cầu: ${d.service}\nSố tầng: ${d.stops || "-"}\nGhi chú: ${d.note || "-"}`;
-        showResult($("#quote-result"), `<div class="status status--info"><p><strong>Còn một bước: gửi yêu cầu ${code} tới Fuji ATS</strong></p>
-<p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để gửi yêu cầu, hoặc gọi hotline để được tư vấn ngay.</p>
+      protectForm(form);
+      setupForm(form, (d) => deliver(form, "quote", d, $("#quote-result"), {
+        success: (code) => `<div class="status"><p><strong>Fuji ATS đã nhận yêu cầu ${esc(code)}</strong></p>
+<p>Nhân viên sẽ gọi lại theo số ${esc(d.phone)} để hẹn khảo sát. Cần tư vấn gấp, quý khách gọi hotline.</p>
+<div class="btn-row">${callBtn()}</div></div>`,
+        fallback: () => {
+          const code = "FA" + Date.now().toString(36).toUpperCase().slice(-6);
+          const body = `Mã yêu cầu: ${code}\nHọ tên: ${d.name}\nĐiện thoại: ${d.phone}\nLoại công trình: ${d.building}\nNhu cầu: ${d.service}\nSố tầng: ${d.stops || "-"}\nGhi chú: ${d.note || "-"}`;
+          return `<div class="status status--info"><p><strong>Chưa gửi được yêu cầu qua website</strong></p>
+<p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để gửi yêu cầu ${code}, hoặc gọi hotline để được tư vấn ngay.</p>
 <div class="btn-row"><a class="btn" href="${mailto("Yêu cầu báo giá thang máy - " + code, body)}">${icon("mail")}Gửi qua email</a>
-<a class="btn btn--secondary" href="${tel()}">${icon("phone")}Gọi ${esc(C.phones[0].label)}</a></div></div>`);
-        form.reset();
-      });
+${callBtn()}</div></div>`;
+        }
+      }));
     },
 
     gallery() {
@@ -511,27 +612,43 @@
 
     feedback() {
       const labels = { 5: "Rất hài lòng", 4: "Hài lòng", 3: "Bình thường", 2: "Chưa hài lòng", 1: "Không hài lòng" };
-      $("#review-list").innerHTML = `<div class="empty"><h2>Chưa có đánh giá được công bố</h2>
+      const list = $("#review-list");
+      list.innerHTML = `<div class="empty"><h2>Chưa có đánh giá được công bố</h2>
 <p class="muted">Fuji ATS sẽ đăng phản hồi của khách hàng khi có sự đồng ý. Quý khách có thể là người đầu tiên chia sẻ trải nghiệm.</p>
 <a class="link-arrow" href="${C.facebook}" target="_blank" rel="noopener">Xem trang Facebook<span class="sr-only"> (mở tab mới)</span>${icon("external")}</a></div>`;
-      setupForm($("#review-form"), (d) => {
-        const level = labels[Number(d.rating)] || "-";
-        showResult($("#review-result"), `<div class="status status--info"><p><strong>Còn một bước: gửi phản hồi tới Fuji ATS</strong></p>
+      if (siteKey) fetch("/api/reviews").then((r) => (r.ok ? r.json() : null)).then((out) => {
+        if (!out?.reviews?.length) return;
+        list.innerHTML = `<div><h2 class="reviews-title">Khách hàng nói về Fuji ATS</h2><ul class="review-list">${out.reviews.map((r) => `
+<li><p class="review-level">${esc(labels[r.rating] || "")}</p><blockquote>${esc(r.text)}</blockquote>
+<p class="caption">${esc(r.name)}${r.role ? `, ${esc(r.role)}` : ""} · <time datetime="${esc(r.date)}">${fmtDate(r.date)}</time></p></li>`).join("")}</ul></div>`;
+      }).catch(() => { /* giữ khối trống */ });
+      const form = $("#review-form");
+      protectForm(form);
+      setupForm(form, (d) => deliver(form, "feedback", d, $("#review-result"), {
+        success: () => `<div class="status"><p><strong>Fuji ATS đã nhận phản hồi của quý khách</strong></p>
+<p>Cảm ơn quý khách đã dành thời gian chia sẻ.${d.publish_consent ? " Phản hồi sẽ được đăng lên trang này sau khi Fuji ATS xem xét." : ""}</p></div>`,
+        fallback: () => `<div class="status status--info"><p><strong>Chưa gửi được phản hồi qua website</strong></p>
 <p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để Fuji ATS nhận được phản hồi.</p>
-<div class="btn-row"><a class="btn" href="${mailto("Phản hồi khách hàng - " + d.name, `${d.name} (${d.role || "-"})\nMức độ hài lòng: ${level}\n${d.text}`)}">${icon("mail")}Gửi qua email</a></div></div>`);
-        $("#review-form").reset();
-      });
+<div class="btn-row"><a class="btn" href="${mailto("Phản hồi khách hàng - " + d.name, `${d.name} (${d.role || "-"})\nMức độ hài lòng: ${labels[Number(d.rating)] || "-"}\n${d.text}`)}">${icon("mail")}Gửi qua email</a></div></div>`
+      }));
     },
 
     contact() {
       $("#map").src = "https://maps.google.com/maps?q=" + encodeURIComponent(C.mapQuery) + "&z=16&output=embed";
-      setupForm($("#contact-form"), (d) => {
-        const body = `Họ tên: ${d.name}\nĐiện thoại: ${d.phone}\nEmail: ${d.email || "-"}\nChủ đề: ${d.topic}\n\n${d.message}`;
-        showResult($("#contact-result"), `<div class="status status--info"><p><strong>Còn một bước: gửi tin nhắn tới Fuji ATS</strong></p>
+      const form = $("#contact-form");
+      protectForm(form);
+      setupForm(form, (d) => deliver(form, "contact", d, $("#contact-result"), {
+        success: (code) => `<div class="status"><p><strong>Fuji ATS đã nhận tin nhắn ${esc(code)}</strong></p>
+<p>Nhân viên sẽ liên hệ lại theo số ${esc(d.phone)}. Cần hỗ trợ gấp, quý khách gọi hotline.</p>
+<div class="btn-row">${callBtn()}</div></div>`,
+        fallback: () => {
+          const body = `Họ tên: ${d.name}\nĐiện thoại: ${d.phone}\nEmail: ${d.email || "-"}\nChủ đề: ${d.topic}\n\n${d.message}`;
+          return `<div class="status status--info"><p><strong>Chưa gửi được tin nhắn qua website</strong></p>
 <p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để gửi tin nhắn, hoặc gọi hotline để được hỗ trợ ngay.</p>
 <div class="btn-row"><a class="btn" href="${mailto("[Website] " + d.topic + " - " + d.name, body)}">${icon("mail")}Gửi qua email</a>
-<a class="btn btn--secondary" href="${tel()}">${icon("phone")}Gọi ${esc(C.phones[0].label)}</a></div></div>`);
-      });
+${callBtn()}</div></div>`;
+        }
+      }));
     }
   };
 

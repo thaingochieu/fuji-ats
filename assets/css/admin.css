@@ -1,0 +1,72 @@
+/* Trang quản trị yêu cầu. Dùng token trong style.css. */
+.admin { background: var(--color-bg-soft); }
+.admin-wrap { max-width: 1400px; margin-inline: auto; padding-inline: var(--space-4); }
+@media (min-width: 768px) { .admin-wrap { padding-inline: var(--space-8); } }
+
+.admin-bar { background: var(--color-navy-900); color: var(--color-on-dark); }
+.admin-bar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; }
+.admin-brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-on-dark); text-decoration: none; font-weight: 800; }
+.admin-brand small { display: block; font-weight: 500; font-size: var(--text-small); color: var(--color-on-dark-muted); }
+.admin-brand .logo-chip img { height: 28px; width: auto; }
+.admin-user { font-size: var(--text-small); color: var(--color-on-dark-muted); overflow-wrap: anywhere; text-align: right; }
+
+.admin-main { padding-block: var(--space-6) var(--space-16); display: grid; gap: var(--space-5); }
+.admin-main > *, .admin-layout > * { min-width: 0; }
+
+.admin-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.admin-tab { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-2) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-pill); background: #fff; color: var(--color-ink); font: 600 var(--text-small)/1.3 var(--font); cursor: pointer; transition: border-color var(--dur) var(--ease); }
+.admin-tab:hover { border-color: var(--color-brand); }
+.admin-tab[aria-pressed="true"] { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+.admin-tab:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+.admin-tab-n { font-variant-numeric: tabular-nums; font-weight: 700; opacity: .8; }
+
+.admin-filters { display: grid; gap: var(--space-4); align-items: end; padding: var(--space-5); background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+@media (min-width: 640px) { .admin-filters { grid-template-columns: 1fr 1fr; } .admin-filters .field:first-child { grid-column: 1 / -1; } }
+@media (min-width: 1200px) { .admin-filters { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; } .admin-filters .field:first-child { grid-column: auto; } }
+.admin-filter-actions { display: flex; gap: var(--space-2); }
+@media (min-width: 640px) and (max-width: 1199px) { .admin-filter-actions { grid-column: 1 / -1; } }
+.admin-filter-actions .btn { min-height: 48px; }
+
+.admin-layout { display: grid; gap: var(--space-6); align-items: start; }
+@media (min-width: 1100px) { .admin-layout { grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr); } }
+
+.admin-h2 { font-size: 1.25rem; margin: 0 0 var(--space-3); }
+.admin-h3 { font-size: 1rem; margin: var(--space-6) 0 var(--space-3); }
+.admin-sub { display: block; font-size: var(--text-small); color: var(--color-muted); font-weight: 400; margin: 0; }
+
+.admin-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
+.admin-table th { text-align: left; padding: var(--space-3) var(--space-4); background: var(--color-brand); color: #fff; font-weight: 700; white-space: nowrap; }
+.admin-table td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-line); vertical-align: top; }
+.admin-table tr.is-current td { background: var(--color-brand-soft); }
+.admin-table tbody tr:hover td { background: var(--color-bg-soft); }
+.admin-table tbody tr.is-current:hover td { background: var(--color-brand-soft); }
+.admin-code { font-weight: 700; color: var(--color-brand); font-variant-numeric: tabular-nums; display: inline-flex; min-height: 44px; align-items: center; margin-block: calc(var(--space-3) * -1); }
+.admin-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.admin-status { display: inline-block; padding: 2px var(--space-3); border-radius: var(--radius-pill); border: 1px solid currentColor; font-weight: 700; font-size: var(--text-small); white-space: nowrap; }
+.admin-status--new { color: var(--color-gold-text); background: #FBF5EA; }
+.admin-status--contacted, .admin-status--quoted { color: var(--color-brand); background: var(--color-brand-soft); }
+.admin-status--closed { color: var(--color-success); background: #F0FDF4; }
+.admin-status--spam { color: var(--color-muted); background: var(--color-bg-soft); }
+
+.admin-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); font-size: var(--text-small); }
+.admin-pager:empty { display: none; }
+
+.admin-detail { background: #fff; border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: var(--space-6); }
+@media (min-width: 1100px) { .admin-detail { position: sticky; top: var(--space-6); max-height: calc(100vh - var(--space-12)); overflow-y: auto; } }
+.admin-detail-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-3); margin-bottom: var(--space-5); }
+.admin-detail-head .admin-sub { grid-column: 1 / -1; }
+.admin-detail-head .admin-h2 { margin: 0; }
+.admin-dl { display: grid; gap: 0; margin: 0; }
+.admin-dl div { display: grid; gap: var(--space-1); padding-block: var(--space-3); border-top: 1px solid var(--color-line); }
+@media (min-width: 640px) { .admin-dl div { grid-template-columns: 10rem 1fr; gap: var(--space-4); } }
+.admin-dl dt { font-size: var(--text-small); font-weight: 700; color: var(--color-muted); }
+.admin-dl dd { margin: 0; overflow-wrap: anywhere; }
+.admin-note { margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); background: var(--color-bg-soft); border-radius: var(--radius-sm); font-size: var(--text-small); }
+.admin-update { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-line); gap: var(--space-4); }
+.admin-update textarea.input { min-height: 96px; }
+.admin-history { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.admin-history li { padding-left: var(--space-4); border-left: 2px solid var(--color-line); }
+.admin-history p { margin: 0 0 var(--space-1); font-size: var(--text-small); }
+.admin-empty { padding-block: var(--space-8); }
