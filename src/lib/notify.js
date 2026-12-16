@@ -27,7 +27,7 @@ export function notificationText(rec, adminUrl) {
   if (rec.email) lines.push(`Email: ${rec.email}`);
   if (rec.rating) lines.push(`Mức độ hài lòng: ${RATING[rec.rating]}`);
   if (rec.type === "feedback") lines.push(`Đồng ý công bố: ${rec.publishConsent ? "Có" : "Không"}`);
-  for (const [k, v] of Object.entries(rec.payload)) lines.push(`${FIELD_LABEL[k] || k}: ${v}`);
+  for (const [k, v] of Object.entries(rec.payload)) if (k !== "cfg") lines.push(`${FIELD_LABEL[k] || k}: ${v}`);
   lines.push("", `Xem và cập nhật trạng thái: ${adminUrl}`);
   return lines.join("\n");
 }

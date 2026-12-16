@@ -32,7 +32,8 @@ simple = { limit = 5, period = 60 }
 
 [triggers]
 # 03:00 UTC ngày 1 hằng tháng: xóa yêu cầu đã đóng/spam quá hạn lưu.
-crons = ["0 3 1 * *"]
+# 01:00 UTC (08:00 giờ Việt Nam) mỗi ngày: email nhắc lịch bảo trì 3 ngày tới.
+crons = ["0 3 1 * *", "0 1 * * *"]
 
 [vars]
 NOTIFY_TO = "thangmayfujiats@gmail.com"
@@ -42,4 +43,6 @@ RETENTION_MONTHS = "24"
 # Cloudflare Access: điền sau khi tạo application cho /admin
 ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""
+# Model Gemini cho gợi ý AI. Khóa đặt bằng: npx wrangler secret put GEMINI_API_KEY
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 # Bí mật đặt bằng: npx wrangler secret put TURNSTILE_SECRET / IP_SALT

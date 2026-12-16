@@ -3,57 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dự toán kinh phí thang máy | Thang Máy Fuji ATS</title>
-<meta name="description" content="Công cụ ước tính chi phí thang máy theo loại thang, tải trọng, số điểm dừng, xuất xứ và tùy chọn.">
+<title>Kiểm tra hố thang và dự toán thang máy | Thang Máy Fuji ATS</title>
+<meta name="description" content="Nhập kích thước hố thang để xem phương án cabin, tải trọng và cửa phù hợp; phối vật liệu, hoa văn cabin và xem dự toán tham khảo.">
 <meta name="theme-color" content="#17191D">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/tools.css">
 </head>
 <body data-page="calculator">
 <div id="site-header"></div>
 <main id="main" tabindex="-1">
 <section class="page-intro"><div class="container">
   <nav class="crumbs" aria-label="Vị trí trang"><ol><li><a href="index.html">Trang chủ</a></li><li aria-current="page">Dự toán</li></ol></nav>
-  <h1>Dự toán kinh phí thang máy</h1>
-  <p class="lead">Chọn cấu hình để xem khoảng chi phí tham khảo. Kết quả là số liệu tham khảo; báo giá chính thức sau khảo sát.</p>
+  <h1>Kiểm tra hố thang và dự toán</h1>
+  <p class="lead">Nhập kích thước hố để xem phương án cabin phù hợp, phối vật liệu cabin rồi xem chi phí tham khảo. Fuji ATS chốt phương án và giá sau khi khảo sát.</p>
+  <ol class="tool-steps">
+    <li><a href="#buoc-1"><span>1</span>Hố thang</a></li>
+    <li><a href="#buoc-2"><span>2</span>Cấu hình, vật liệu</a></li>
+    <li><a href="#buoc-3"><span>3</span>Dự toán</a></li>
+  </ol>
 </div></section>
-<section class="section"><div class="container calc">
-  <form class="panel form" id="calc-form" aria-label="Cấu hình thang máy" onsubmit="return false">
-    <fieldset class="field"><legend>1. Loại thang máy</legend><div class="choices" id="c-type"></div></fieldset>
+
+<section class="section tool-section" id="buoc-1" aria-labelledby="s1-title"><div class="container shaft-grid">
+  <form class="panel form" id="shaft-form" novalidate aria-labelledby="s1-title">
+    <h2 class="form-title" id="s1-title">1. Kiểm tra hố thang</h2>
+    <p class="form-note">Đơn vị milimét (mm). Mục có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
+    <fieldset class="field"><legend>Kiểu hố thang</legend><div class="choices">
+      <label class="choice"><input type="radio" name="kind" value="concrete" checked><span>Hố xây gạch, bê tông<small>Hố có sẵn trong nhà</small></span></label>
+      <label class="choice"><input type="radio" name="kind" value="glass"><span>Khung thép, vách kính<small>Dựng mới, trừ thêm khung thép</small></span></label>
+    </div></fieldset>
     <div class="form-row">
-      <div class="field"><label for="c-cap">2. Tải trọng</label><select class="input" id="c-cap" name="cap"></select></div>
-      <div class="field"><label for="c-stops">3. Số điểm dừng: <span class="range-value" id="c-stops-val">5</span></label>
+      <div class="field"><label for="s-w">Chiều rộng hố<span class="req" aria-hidden="true">*</span></label><input class="input" id="s-w" name="w" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 1600" aria-describedby="s-w-error"><p class="field-error" id="s-w-error" hidden></p></div>
+      <div class="field"><label for="s-d">Chiều sâu hố<span class="req" aria-hidden="true">*</span></label><input class="input" id="s-d" name="d" inputmode="numeric" autocomplete="off" placeholder="Ví dụ 1600" aria-describedby="s-d-error"><p class="field-error" id="s-d-error" hidden></p></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="s-stops">Số điểm dừng<span class="req" aria-hidden="true">*</span></label><input class="input" id="s-stops" name="stops" inputmode="numeric" value="5" aria-describedby="s-stops-hint s-stops-error"><p class="hint" id="s-stops-hint">Tính cả tầng hầm và tum.</p><p class="field-error" id="s-stops-error" hidden></p></div>
+      <div class="field"><label for="s-floorH">Chiều cao tầng</label><input class="input" id="s-floorH" name="floorH" inputmode="numeric" placeholder="3300" aria-describedby="s-floorH-hint s-floorH-error"><p class="hint" id="s-floorH-hint">Để trống thì dùng 3.300 mm.</p><p class="field-error" id="s-floorH-error" hidden></p></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label for="s-pit">Chiều sâu PIT</label><input class="input" id="s-pit" name="pit" inputmode="numeric" placeholder="Chưa đo thì để trống" aria-describedby="s-pit-hint s-pit-error"><p class="hint" id="s-pit-hint">Từ mặt sàn tầng thấp nhất xuống đáy hố.</p><p class="field-error" id="s-pit-error" hidden></p></div>
+      <div class="field"><label for="s-oh">Chiều cao OH</label><input class="input" id="s-oh" name="oh" inputmode="numeric" placeholder="Chưa đo thì để trống" aria-describedby="s-oh-hint s-oh-error"><p class="hint" id="s-oh-hint">Từ sàn tầng trên cùng lên đáy trần hố.</p><p class="field-error" id="s-oh-error" hidden></p></div>
+    </div>
+    <div class="btn-row"><button class="btn" type="submit">Kiểm tra hố thang</button><button class="btn btn--outline" type="button" id="tool-reset">Nhập lại từ đầu</button></div>
+  </form>
+
+  <div class="shaft-out" id="shaft-out" aria-live="polite">
+    <div class="empty">
+      <h3>Phương án cabin sẽ hiện ở đây</h3>
+      <p class="muted">Nhập chiều rộng, chiều sâu hố rồi bấm “Kiểm tra hố thang”. Chưa có số đo, quý khách có thể bỏ qua bước này và chọn cấu hình ở bước 2.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="section section--soft tool-section" id="buoc-2" aria-labelledby="s2-title"><div class="container calc">
+  <form class="panel form" id="calc-form" aria-labelledby="s2-title" onsubmit="return false">
+    <h2 class="form-title" id="s2-title">2. Cấu hình và vật liệu</h2>
+    <fieldset class="field"><legend>Loại thang máy</legend><div class="choices" id="c-type"></div></fieldset>
+    <div class="form-row">
+      <div class="field"><label for="c-cap">Tải trọng</label><select class="input" id="c-cap" name="cap" aria-describedby="c-cap-hint"></select><p class="hint" id="c-cap-hint"></p></div>
+      <div class="field"><label for="c-stops">Số điểm dừng: <span class="range-value" id="c-stops-val">5</span></label>
         <input type="range" id="c-stops" name="stops" min="2" max="8" value="5" aria-describedby="c-stops-hint">
         <p class="hint" id="c-stops-hint">Từ 2 đến <span id="c-stops-max">8</span>, tính cả tầng hầm và tum.</p></div>
     </div>
-    <fieldset class="field"><legend>4. Xuất xứ</legend><div class="choices" id="c-origin"></div></fieldset>
-    <fieldset class="field"><legend>5. Kiểu thang</legend><div class="choices" id="c-machine"></div></fieldset>
+    <fieldset class="field"><legend>Xuất xứ</legend><div class="choices" id="c-origin"></div></fieldset>
+    <fieldset class="field"><legend>Kiểu thang</legend><div class="choices" id="c-machine"></div></fieldset>
+    <fieldset class="field"><legend>Hố thang</legend><div class="choices" id="c-shaft"></div></fieldset>
+    <fieldset class="field"><legend>Kiểu cửa</legend><div class="choices" id="c-doortype"></div></fieldset>
     <div class="form-row">
-      <div class="field"><label for="c-cabin">6. Vật liệu cabin</label><select class="input" id="c-cabin" name="cabin"></select></div>
-      <div class="field"><label for="c-door">7. Cửa tầng</label><select class="input" id="c-door" name="door"></select></div>
+      <div class="field"><label for="c-frame">Bao che cửa tầng</label><select class="input" id="c-frame" name="frame"></select></div>
+      <div class="field"><label for="c-cw">Đối trọng</label><select class="input" id="c-cw" name="cw"></select></div>
     </div>
-    <fieldset class="field"><legend>8. Hố thang</legend><div class="choices" id="c-shaft"></div></fieldset>
-    <fieldset class="field"><legend>9. Tùy chọn thêm</legend><div class="choices" id="c-extras"></div></fieldset>
-    <div class="field"><label for="c-region">10. Khu vực công trình</label><select class="input" id="c-region" name="region"></select></div>
-    <div><button type="reset" class="btn btn--secondary">Đặt lại cấu hình</button></div>
+
+    <h3 class="sub-title">Vật liệu và hoa văn cabin</h3>
+    <div class="style-ai" id="style-ai" hidden>
+      <label for="ai-style">Mô tả phong cách quý khách muốn</label>
+      <div class="style-ai-row"><input class="input" id="ai-style" maxlength="300" placeholder="Ví dụ: tân cổ điển, tông vàng ấm, sàn sáng màu"><button class="btn btn--outline" type="button" id="ai-go">Gợi ý phối</button></div>
+      <p class="hint" id="ai-msg">Gợi ý do AI chọn trong danh mục vật liệu bên dưới. Quý khách vẫn chỉnh lại được.</p>
+    </div>
+    <fieldset class="field"><legend>Vách cabin</legend><div class="choices choices--swatch" id="m-wall"></div></fieldset>
+    <fieldset class="field"><legend>Hoa văn vách sau</legend><div class="choices choices--swatch" id="m-wallPattern"></div></fieldset>
+    <fieldset class="field"><legend>Trần cabin</legend><div class="choices choices--swatch" id="m-ceiling"></div></fieldset>
+    <fieldset class="field"><legend>Sàn cabin</legend><div class="choices choices--swatch" id="m-floor"></div></fieldset>
+    <fieldset class="field"><legend>Kiểu lát sàn</legend><div class="choices choices--swatch" id="m-floorLayout"></div></fieldset>
+    <div class="form-row">
+      <div class="field"><label for="c-door">Vật liệu cửa tầng</label><select class="input" id="c-door" name="door"></select></div>
+      <div class="field"><label for="m-handrail">Tay vịn</label><select class="input" id="m-handrail" name="handrail"></select></div>
+    </div>
+
+    <fieldset class="field"><legend>Tùy chọn thêm</legend><div class="choices" id="c-extras"></div></fieldset>
+    <div class="field"><label for="c-region">Khu vực công trình</label><select class="input" id="c-region" name="region"></select></div>
   </form>
-  <aside class="result on-dark" aria-labelledby="r-label">
-    <div aria-live="polite" aria-atomic="true">
-      <p class="label" id="r-label">Dự toán tham khảo</p>
-      <p class="total" id="r-total">–</p>
-      <p class="range" id="r-range"></p>
+
+  <aside class="preview-card" aria-labelledby="pv-title">
+    <h2 class="pv-title" id="pv-title">Xem trước cabin</h2>
+    <div class="pv-cabin" id="pv-cabin"></div>
+    <div class="pv-row">
+      <div class="pv-floor" id="pv-floor"></div>
+      <dl class="pv-list" id="pv-list"></dl>
     </div>
-    <table><caption class="sr-only">Chi phí theo hạng mục</caption><tbody id="r-lines"></tbody></table>
-    <p>Chưa gồm VAT và chi phí xây hố thang. Phạm vi công việc, giá chính thức và thời gian thi công do Fuji ATS báo sau khảo sát.</p>
-    <div class="btn-row"><a class="btn btn--gold" href="bao-gia.html?from=calc">Gửi cấu hình để nhận báo giá</a><a class="btn btn--secondary" href="tel:0942439222">Gọi 0942 439 222</a></div>
+    <p class="caption">Hình minh họa sơ bộ, không phải ảnh thật. Màu và hoa văn thực tế theo mẫu Fuji ATS đưa khi khảo sát.</p>
+    <div class="pv-total" aria-live="polite"><span>Dự toán tham khảo</span><strong id="pv-total">–</strong><a class="link-arrow" href="#buoc-3">Xem chi tiết</a></div>
   </aside>
 </div></section>
+
+<section class="section tool-section" id="buoc-3" aria-labelledby="r-label"><div class="container">
+  <div class="result result--wide">
+    <div class="result-head" aria-live="polite" aria-atomic="true">
+      <div><p class="label" id="r-label">3. Dự toán tham khảo</p>
+      <p class="total" id="r-total">–</p>
+      <p class="range" id="r-range"></p></div>
+      <p class="result-shaft" id="r-shaft"></p>
+    </div>
+    <table><caption class="sr-only">Chi phí theo hạng mục</caption><tbody id="r-lines"></tbody></table>
+    <p>Giá tham khảo, chờ Fuji ATS xác nhận. Chưa gồm VAT và chi phí xây hố thang. Phạm vi công việc, giá chính thức và thời gian thi công do Fuji ATS báo sau khảo sát.</p>
+    <div class="btn-row"><a class="btn btn--gold" href="bao-gia.html?from=calc">Gửi cấu hình để nhận báo giá</a><button class="btn btn--secondary" type="button" id="print-sheet-btn">In hoặc lưu PDF</button><a class="btn btn--secondary" href="tel:0942439222">Gọi 0942 439 222</a></div>
+  </div>
+  <p class="muted mt-6">Cần chuẩn bị hố thang trước khi lắp? Xem <a class="text-link" href="chuan-bi-ho-thang.html">hướng dẫn chuẩn bị hố thang</a>.</p>
+</div></section>
 </main>
+<div class="print-sheet" id="print-sheet" aria-hidden="true"></div>
 <div id="site-footer"></div>
 <script src="assets/js/data.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/shaft.js"></script>
+<script src="assets/js/cabin.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Quản lý yêu cầu | Thang Máy Fuji ATS</title>
+<title>Quản trị nội bộ | Thang Máy Fuji ATS</title>
 <meta name="theme-color" content="#17191D">
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,46 +12,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="stylesheet" href="/assets/css/admin.css">
+<link rel="stylesheet" href="/admin/office.css">
 </head>
 <body class="admin">
-<a class="skip-link" href="#main">Bỏ qua, đến danh sách yêu cầu</a>
+<a class="skip-link" href="#main">Bỏ qua, đến nội dung chính</a>
 <header class="admin-bar"><div class="admin-wrap admin-bar-row">
-  <a class="admin-brand" href="/admin/"><span class="logo-chip"><img src="/assets/img/logo-mark.png" alt="" width="52" height="40"></span><span>Fuji ATS<small>Quản lý yêu cầu</small></span></a>
+  <a class="admin-brand" href="#/yeu-cau"><span class="logo-chip"><img src="/assets/img/logo-mark.png" alt="" width="52" height="40"></span><span>Fuji ATS<small>Quản trị nội bộ</small></span></a>
   <span class="admin-user" id="admin-user"></span>
-</div></header>
+</div>
+<nav class="admin-nav" aria-label="Chức năng"><div class="admin-wrap"><ul id="admin-nav">
+  <li><a href="#/yeu-cau" data-r="yeu-cau">Yêu cầu</a></li>
+  <li><a href="#/hop-dong" data-r="hop-dong">Hợp đồng</a></li>
+  <li><a href="#/bao-tri" data-r="bao-tri">Bảo trì</a></li>
+  <li><a href="#/thu-vien" data-r="thu-vien">Thư viện</a></li>
+  <li><a href="#/bang-gia" data-r="bang-gia">Bảng giá</a></li>
+  <li><a href="#/cai-dat" data-r="cai-dat">Cài đặt</a></li>
+</ul></div></nav>
+</header>
 
-<main id="main" tabindex="-1" class="admin-wrap admin-main">
-  <h1 class="sr-only">Quản lý yêu cầu từ website</h1>
-  <nav class="admin-tabs" aria-label="Lọc theo trạng thái" id="status-tabs"></nav>
-
-  <form class="admin-filters" id="filters" role="search" aria-label="Tìm và lọc yêu cầu">
-    <div class="field"><label for="f-q">Tìm theo mã, tên, số điện thoại</label><input class="input" id="f-q" name="q" type="search" autocomplete="off"></div>
-    <div class="field"><label for="f-type">Loại</label><select class="input" id="f-type" name="type">
-      <option value="">Tất cả</option><option value="quote">Báo giá</option><option value="contact">Liên hệ</option><option value="feedback">Phản hồi</option>
-    </select></div>
-    <div class="field"><label for="f-from">Từ ngày</label><input class="input" id="f-from" name="from" type="date"></div>
-    <div class="field"><label for="f-to">Đến ngày</label><input class="input" id="f-to" name="to" type="date"></div>
-    <div class="admin-filter-actions">
-      <button class="btn btn--sm" type="submit">Lọc</button>
-      <a class="btn btn--sm btn--outline" id="export" href="/api/admin/export">Xuất CSV</a>
-    </div>
-  </form>
-
-  <div class="admin-layout">
-    <section aria-labelledby="list-title">
-      <h2 class="admin-h2" id="list-title"><span id="list-count">Đang tải…</span></h2>
-      <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th scope="col">Mã</th><th scope="col">Khách hàng</th><th scope="col">Loại</th><th scope="col">Trạng thái</th><th scope="col">Ngày gửi</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table></div>
-      <nav class="admin-pager" aria-label="Phân trang" id="pager"></nav>
-    </section>
-
-    <section class="admin-detail" id="detail" aria-labelledby="detail-title" aria-live="polite">
-      <div class="admin-empty"><h2 class="admin-h2" id="detail-title">Chọn một yêu cầu</h2><p class="muted">Bấm vào một dòng trong danh sách để xem chi tiết và cập nhật trạng thái.</p></div>
-    </section>
-  </div>
-</main>
-<script src="/assets/js/admin.js"></script>
+<main id="main" tabindex="-1" class="admin-wrap admin-main"><p class="muted">Đang tải…</p></main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="print-root" id="print-root"></div>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/catalog.js"></script>
+<script src="/assets/js/shaft.js"></script>
+<script src="/assets/js/cabin.js"></script>
+<script type="module" src="/admin/js/app.js"></script>
 </body>
 </html>

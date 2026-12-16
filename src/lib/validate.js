@@ -18,7 +18,7 @@ const truthy = (v) => v === true || v === "on" || v === "1" || v === 1 || v === 
 
 /* Mỗi trường: [tên, độ dài tối đa, bắt buộc, thông báo lỗi] */
 const SPEC = {
-  quote: [["building", 100], ["stops", 3], ["service", 100], ["note", 2000]],
+  quote: [["building", 100], ["stops", 3], ["service", 100], ["note", 2000], ["calc", 3000], ["cfg", 2000]],
   contact: [["email", 254], ["topic", 100], ["message", 4000, true, "Vui lòng nhập nội dung tin nhắn"]],
   feedback: [["role", 120], ["text", 4000, true, "Vui lòng nhập nội dung phản hồi"]]
 };
@@ -63,6 +63,21 @@ export function validateSubmission(body) {
     const n = Number(payload.stops);
     if (!Number.isInteger(n) || n < 2 || n > 60) errors.stops = "Số tầng cần là số nguyên từ 2 đến 60";
     else payload.stops = n;
+  }
+
+  /* cfg: cấu hình máy đọc được từ công cụ dự toán, chỉ giữ các khóa ngắn dạng chữ/số. */
+  if (type === "quote" && payload.cfg) {
+    let cfg = null;
+    try { cfg = JSON.parse(payload.cfg); } catch { /* sai định dạng thì bỏ */ }
+    if (cfg && typeof cfg === "object" && !Array.isArray(cfg)) {
+      const safe = {};
+      for (const [k, v] of Object.entries(cfg).slice(0, 40)) {
+        if (!/^[A-Za-z]{1,20}$/.test(k)) continue;
+        if (typeof v === "number" && Number.isFinite(v)) safe[k] = v;
+        else if (typeof v === "string" && /^[A-Za-z0-9-]{0,30}$/.test(v)) safe[k] = v;
+      }
+      payload.cfg = JSON.stringify(safe);
+    } else delete payload.cfg;
   }
 
   let rating = null;

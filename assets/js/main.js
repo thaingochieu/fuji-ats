@@ -120,8 +120,10 @@
     </ul></div>
     <div><h2>Hỗ trợ</h2><ul>
       <li><a href="bao-gia.html">Yêu cầu báo giá</a></li>
-      <li><a href="du-toan.html">Dự toán kinh phí</a></li>
+      <li><a href="du-toan.html">Kiểm tra hố thang, dự toán</a></li>
       <li><a href="blog.html">Kiến thức thang máy</a></li>
+      <li><a href="chuan-bi-ho-thang.html">Chuẩn bị hố thang</a></li>
+      <li><a href="tra-cuu.html">Tra cứu công trình</a></li>
       <li><a href="phan-hoi.html">Gửi phản hồi</a></li>
     </ul></div>
     <div><h2>Liên hệ</h2><ul class="footer-contact">
@@ -451,77 +453,366 @@
   </div>
 </section>`).join("");
       $("#service-process").innerHTML = steps();
+      const T = D.terms;
+      if (T && $("#terms-timeline")) {
+        $("#terms-timeline").innerHTML = T.timeline.map((x) => `<li><span>${esc(x.step)}</span><span class="days">${x.days ? `khoảng ${x.days} ngày` : "theo từng công trình"}</span></li>`).join("");
+        $("#terms-payments").innerHTML = T.payments.map((x) => `<li><span><strong>${esc(x.name)}</strong><br><span class="caption">${esc(x.when)}</span></span><span class="days">${x.pct ? x.pct + "%" : "theo hợp đồng"}</span></li>`).join("");
+        $("#terms-warranty").textContent = T.warrantyYears
+          ? `Bảo hành ${T.warrantyYears} năm kể từ ngày bàn giao${T.maintVisitsPerMonth ? `, bảo trì định kỳ ${T.maintVisitsPerMonth} lần mỗi tháng trong thời gian bảo hành` : ""}. Hết bảo hành, quý khách có thể ký hợp đồng bảo trì hằng năm.`
+          : "Thời gian bảo hành, số lần bảo trì định kỳ và phí bảo trì sau bảo hành được ghi rõ trong hợp đồng. Fuji ATS lập lịch bảo trì ngay khi bàn giao.";
+      }
     },
 
     calculator() {
-      const P = D.pricing;
-      const form = $("#calc-form");
-      const choices = (name, obj, sel, type = "radio") => Object.entries(obj).map(([k, v]) =>
-        `<label class="choice"><input type="${type}" name="${name}" value="${k}"${(type === "radio" ? k === sel : sel.includes(k)) ? " checked" : ""}><span>${esc(v.name)}${v.sub ? `<small>${esc(v.sub)}</small>` : ""}${v.add ? `<small>+${v.add} triệu</small>` : ""}</span></label>`).join("");
-      const typeParam = new URLSearchParams(location.search).get("type");
-      const startType = P.types[typeParam] ? typeParam : "gia-dinh";
-      $("#c-type").innerHTML = choices("type", Object.fromEntries(Object.entries(P.types).map(([k, v]) => [k, { name: v.name, sub: v.speed }])), startType);
-      $("#c-origin").innerHTML = choices("origin", P.origins, "lien-doanh");
-      $("#c-machine").innerHTML = choices("machine", P.machine, "khong-phong-may");
-      $("#c-shaft").innerHTML = choices("shaft", P.shaft, "san-co");
-      $("#c-extras").innerHTML = choices("extras", P.extras, ["ard"], "checkbox");
-      $("#c-cabin").innerHTML = Object.entries(P.cabin).map(([k, v]) => `<option value="${k}">${esc(v.name)}${v.add ? ` (+${v.add} triệu)` : ""}</option>`).join("");
-      $("#c-door").innerHTML = Object.entries(P.door).map(([k, v]) => `<option value="${k}">${esc(v.name)}${v.perStop ? ` (+${v.perStop} triệu mỗi cửa)` : ""}</option>`).join("");
-      $("#c-region").innerHTML = Object.entries(P.regions).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join("");
+      const P = D.pricing, M = D.materials, SC = D.shaft;
+      const form = $("#calc-form"), sform = $("#shaft-form");
+      const KEY = "fuji-tool";
+      const saved = store.get(KEY, {}) || {};
+      const st = { shaft: null, optId: saved.optId || null, shaftIn: saved.shaftIn || null };
+      const plus = (v) => {
+        const parts = [];
+        if (v.add) parts.push(`+${v.add} triệu`);
+        if (v.perStop) parts.push(`+${v.perStop} triệu mỗi điểm dừng`);
+        return parts.length ? `<small>${parts.join(", ")}</small>` : "";
+      };
+      const choices = (name, obj, sel, type = "radio", swatch = "", price = true) => Object.entries(obj).map(([k, v]) =>
+        `<label class="choice${swatch ? " choice--swatch" : ""}"><input type="${type}" name="${name}" value="${k}"${(type === "radio" ? k === sel : sel.includes(k)) ? " checked" : ""}>${swatch ? `<i class="sw sw--${swatch}-${k}" aria-hidden="true"></i>` : ""}<span>${esc(v.name)}${v.sub ? `<small>${esc(v.sub)}</small>` : ""}${price ? plus(v) : ""}</span></label>`).join("");
+      const options = (obj, sel) => Object.entries(obj).map(([k, v]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(v.name)}${v.add ? ` (+${v.add} triệu)` : ""}${v.perStop ? ` (+${v.perStop} triệu mỗi điểm dừng)` : ""}</option>`).join("");
+
+      const c0 = saved.calc || {};
+      const urlType = new URLSearchParams(location.search).get("type");
+      const pick = (obj, k, def) => (k && obj[k] ? k : def);
+      $("#c-type").innerHTML = choices("type", P.types, pick(P.types, urlType, pick(P.types, c0.type, "gia-dinh")), "radio", "", false);
+      $("#c-origin").innerHTML = choices("origin", P.origins, pick(P.origins, c0.origin, "lien-doanh"));
+      $("#c-machine").innerHTML = choices("machine", P.machine, pick(P.machine, c0.machine, "khong-phong-may"));
+      $("#c-shaft").innerHTML = choices("shaft", P.shaft, pick(P.shaft, c0.shaft, "san-co"));
+      $("#c-doortype").innerHTML = choices("doortype", P.doorType, pick(P.doorType, c0.doortype, "co2"));
+      $("#c-frame").innerHTML = options(P.frame, pick(P.frame, c0.frame, "narrow"));
+      $("#c-cw").innerHTML = options(P.counterweight, pick(P.counterweight, c0.cw, "concrete"));
+      for (const g of ["wall", "wallPattern", "ceiling", "floor", "floorLayout"]) {
+        $("#m-" + g).innerHTML = choices(g, M[g], pick(M[g], c0[g], Object.keys(M[g])[0]), "radio", g);
+      }
+      $("#c-door").innerHTML = options(P.door, pick(P.door, c0.door, "inox"));
+      $("#m-handrail").innerHTML = options(M.handrail, pick(M.handrail, c0.handrail, "inox"));
+      $("#c-extras").innerHTML = choices("extras", P.extras, Array.isArray(c0.extras) ? c0.extras : ["ard"], "checkbox");
+      $("#c-region").innerHTML = options(P.regions, pick(P.regions, c0.region, "ha-noi"));
 
       const capSel = $("#c-cap"), stopsEl = $("#c-stops");
-      function fillCaps() {
-        const t = P.types[form.type.value];
-        const prev = Number(capSel.value);
+      const val = (n) => (form.elements[n]?.value ?? "");
+      const values = () => ({
+        type: val("type"), cap: Number(capSel.value), stops: Number(stopsEl.value), origin: val("origin"), machine: val("machine"),
+        shaft: val("shaft"), doortype: val("doortype"), frame: $("#c-frame").value, cw: $("#c-cw").value,
+        wall: val("wall"), wallPattern: val("wallPattern"), ceiling: val("ceiling"), floor: val("floor"), floorLayout: val("floorLayout"),
+        door: $("#c-door").value, handrail: $("#m-handrail").value,
+        extras: $$("input[name=extras]:checked", form).map((x) => x.value), region: $("#c-region").value
+      });
+      const setRadio = (name, v) => { const el = $$(`input[name="${name}"]`, form).find((x) => x.value === v); if (el) el.checked = true; };
+      const typeSpeed = (t) => { const m = String(t.speed).match(/[\d,]+(?=\s*m\/s)/); return m ? parseFloat(m[0].replace(",", ".")) : 1; };
+      const option = () => st.shaft?.ok ? st.shaft.options.find((o) => o.id === st.optId) || st.shaft.options[0] : null;
+
+      function fillCaps(prefer) {
+        const t = P.types[val("type")];
+        const prev = prefer || Number(capSel.value) || c0.cap;
         capSel.innerHTML = t.caps.map((c) => `<option value="${c}">${c.toLocaleString("vi-VN")} kg</option>`).join("");
         capSel.value = t.caps.includes(prev) ? prev : t.baseCap;
-        stopsEl.max = form.type.value === "gia-dinh" ? 8 : form.type.value === "thuc-pham" ? 6 : 30;
+        stopsEl.max = val("type") === "gia-dinh" ? 8 : val("type") === "thuc-pham" ? 6 : 30;
         if (Number(stopsEl.value) > Number(stopsEl.max)) stopsEl.value = stopsEl.max;
         $("#c-stops-max").textContent = stopsEl.max;
       }
-      function compute() {
-        const t = P.types[form.type.value];
-        const stops = Number(stopsEl.value);
-        $("#c-stops-val").textContent = stops;
-        stopsEl.setAttribute("aria-valuetext", `${stops} điểm dừng`);
+
+      function capHint() {
+        const o = option(), hint = $("#c-cap-hint");
+        hint.classList.remove("hint--warn");
+        if (!o) { hint.textContent = ""; return; }
         const cap = Number(capSel.value);
+        if (cap < o.load) {
+          hint.classList.add("hint--warn");
+          hint.textContent = `Cabin ${o.area.toLocaleString("vi-VN")} m² cần tải định mức từ ${o.load.toLocaleString("vi-VN")} kg trở lên. Tải đã chọn nhỏ hơn.`;
+        } else hint.textContent = `Theo diện tích cabin ${o.area.toLocaleString("vi-VN")} m²: tải tối thiểu ${o.load.toLocaleString("vi-VN")} kg (${o.persons} người).`;
+      }
+
+      const selFor = (v) => ({
+        ...v, wallName: M.wall[v.wall]?.name, floorName: M.floor[v.floor]?.name,
+        door: v.door === "vang" ? "vang" : v.door === "kinh" ? "kinh" : "soc"
+      });
+
+      function preview(v) {
+        const o = option();
+        const dims = o ? { cabW: o.cabW, cabD: o.cabD } : {};
+        const sel = selFor(v);
+        $("#pv-cabin").innerHTML = window.FujiCabin.cabin(sel, dims);
+        $("#pv-floor").innerHTML = window.FujiCabin.floorPlan(sel, dims);
+        const rows = [
+          ["Vách", M.wall[v.wall].name], ["Hoa văn", M.wallPattern[v.wallPattern].name], ["Trần", M.ceiling[v.ceiling].name],
+          ["Sàn", `${M.floor[v.floor].name}, ${M.floorLayout[v.floorLayout].name.toLowerCase()}`], ["Cửa tầng", P.door[v.door].name],
+          o && ["Cabin", `${o.cabW.toLocaleString("vi-VN")} × ${o.cabD.toLocaleString("vi-VN")} mm`]
+        ].filter(Boolean);
+        $("#pv-list").innerHTML = rows.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join("");
+      }
+
+      function estimate(v) {
+        const t = P.types[v.type], stops = v.stops, cap = v.cap;
         const lines = [[`${t.name}, ${cap.toLocaleString("vi-VN")} kg, 5 điểm dừng`, t.base]];
         const capAdj = ((cap - t.baseCap) / 100) * t.perCap100;
         if (capAdj) lines.push(["Điều chỉnh tải trọng", capAdj]);
         const stopAdj = (stops - 5) * t.perStop;
         if (stopAdj) lines.push([`${stops > 5 ? "Thêm" : "Bớt"} ${Math.abs(stops - 5)} điểm dừng`, stopAdj]);
         let equip = t.base + capAdj + stopAdj;
-        const o = P.origins[form.origin.value], m = P.machine[form.machine.value];
+        const o = P.origins[v.origin], m = P.machine[v.machine];
         const oAdj = equip * (o.factor - 1);
         if (oAdj) lines.push([`Xuất xứ: ${o.name}`, oAdj]);
         equip += oAdj;
         const mAdj = equip * (m.factor - 1);
         if (mAdj) lines.push([m.name, mAdj]);
-        const cab = P.cabin[$("#c-cabin").value];
-        if (cab.add) lines.push([`Cabin ${cab.name.toLowerCase()}`, cab.add]);
-        const door = P.door[$("#c-door").value];
-        if (door.perStop) lines.push([`${door.name} × ${stops}`, door.perStop * stops]);
-        const shaft = P.shaft[form.shaft.value];
-        if (shaft.perStop) lines.push([`Khung thép, bao che × ${stops} tầng`, shaft.perStop * stops]);
-        const extras = $$("input[name=extras]:checked", form).map((x) => P.extras[x.value]);
-        extras.forEach((x) => lines.push([x.name, x.add]));
+        const perStop = (obj, k, label) => { const x = obj[k]; if (x?.perStop) lines.push([`${label || x.name} × ${stops}`, x.perStop * stops]); };
+        perStop(P.doorType, v.doortype, "Cửa " + P.doorType[v.doortype].name.toLowerCase());
+        perStop(P.frame, v.frame);
+        perStop(P.counterweight, v.cw);
+        perStop(P.door, v.door);
+        perStop(P.shaft, v.shaft, "Khung thép, bao che");
+        for (const [g, label] of [["wall", "Vách"], ["wallPattern", "Hoa văn vách"], ["ceiling", "Trần"], ["floor", "Sàn"], ["floorLayout", "Kiểu lát sàn"], ["handrail", ""]]) {
+          const x = M[g][v[g]];
+          if (x?.add) lines.push([label ? `${label}: ${x.name.toLowerCase()}` : x.name, x.add]);
+        }
+        v.extras.forEach((k) => P.extras[k] && lines.push([P.extras[k].name, P.extras[k].add]));
         let total = lines.reduce((s, l) => s + l[1], 0);
-        const reg = P.regions[$("#c-region").value];
+        const reg = P.regions[v.region];
         if (reg.factor !== 1) { const r = total * (reg.factor - 1); lines.push([`Vận chuyển: ${reg.name}`, r]); total += r; }
-        const lo = total * (1 - P.spread), hi = total * (1 + P.spread);
-        $("#r-total").textContent = "≈ " + money(total);
-        $("#r-range").textContent = `Khoảng ${money(lo)} – ${money(hi)}`;
-        $("#r-lines").innerHTML = lines.map(([n, v]) => `<tr><td>${esc(n)}</td><td>${v < 0 ? "−" : ""}${money(Math.abs(v))}</td></tr>`).join("");
+        return { lines, total, lo: total * (1 - P.spread), hi: total * (1 + P.spread) };
+      }
+
+      function shaftText() {
+        const o = option(), r = st.shaft;
+        if (!o) return "";
+        return `Hố ${r.w.toLocaleString("vi-VN")} × ${r.d.toLocaleString("vi-VN")} mm (${r.kind === "glass" ? "khung thép kính" : "hố xây"}), cabin ${o.cabW.toLocaleString("vi-VN")} × ${o.cabD.toLocaleString("vi-VN")} mm, đối trọng ${o.cw === "rear" ? "sau" : "hông"}, cửa ${SC.door[o.door].name} rộng ${o.doorW.toLocaleString("vi-VN")} mm${r.pit ? `, PIT ${r.pit.toLocaleString("vi-VN")}` : ""}${r.oh ? `, OH ${r.oh.toLocaleString("vi-VN")}` : ""}`;
+      }
+
+      let last = null;
+      function compute() {
+        const v = values();
+        $("#c-stops-val").textContent = v.stops;
+        stopsEl.setAttribute("aria-valuetext", `${v.stops} điểm dừng`);
+        const e = estimate(v);
+        last = { v, e };
+        $("#r-total").textContent = "≈ " + money(e.total);
+        $("#pv-total").textContent = "≈ " + money(e.total);
+        $("#r-range").textContent = `Khoảng ${money(e.lo)} – ${money(e.hi)}`;
+        $("#r-lines").innerHTML = e.lines.map(([nm, x]) => `<tr><td>${esc(nm)}</td><td>${x < 0 ? "−" : ""}${money(Math.abs(x))}</td></tr>`).join("");
+        const sh = shaftText();
+        $("#r-shaft").textContent = sh ? "Theo hố thang: " + sh : "";
+        capHint();
+        preview(v);
+        const t = P.types[v.type];
+        const mat = `vách ${M.wall[v.wall].name.toLowerCase()} (${M.wallPattern[v.wallPattern].name.toLowerCase()}), trần ${M.ceiling[v.ceiling].name.toLowerCase()}, sàn ${M.floor[v.floor].name.toLowerCase()} ${M.floorLayout[v.floorLayout].name.toLowerCase()}, ${M.handrail[v.handrail].name.toLowerCase()}`;
+        const o = option();
+        store.set(KEY, { calc: v, shaftIn: st.shaftIn, optId: st.optId });
         store.set("fuji-calc", {
-          type: t.name, cap: cap + " kg", stops, origin: o.name, machine: m.name, cabin: cab.name, door: door.name,
-          shaft: shaft.name, extras: extras.map((x) => x.name).join(", ") || "Không", region: reg.name,
-          estimate: `${money(lo)} – ${money(hi)} (≈ ${money(total)})`
+          type: t.name, cap: v.cap + " kg", stops: v.stops, origin: P.origins[v.origin].name, machine: P.machine[v.machine].name,
+          cabin: M.wall[v.wall].name, door: P.door[v.door].name, doorType: P.doorType[v.doortype].name, frame: P.frame[v.frame].name,
+          cw: P.counterweight[v.cw].name, shaft: P.shaft[v.shaft].name, materials: mat,
+          extras: v.extras.map((k) => P.extras[k].name).join(", ") || "Không", region: P.regions[v.region].name,
+          shaftText: sh, estimate: `${money(e.lo)} – ${money(e.hi)} (≈ ${money(e.total)})`,
+          cfg: {
+            type: v.type, cap: v.cap, stops: v.stops, origin: v.origin, machine: v.machine, doortype: v.doortype, frame: v.frame, cw: v.cw,
+            wall: v.wall, wallPattern: v.wallPattern, ceiling: v.ceiling, floor: v.floor, floorLayout: v.floorLayout, door: v.door, handrail: v.handrail,
+            ...(o ? { kind: st.shaft.kind, hoW: st.shaft.w, hoD: st.shaft.d, cabW: o.cabW, cabD: o.cabD, doorW: o.doorW, cwPos: o.cw, pit: st.shaft.pit, oh: st.shaft.oh, floorH: st.shaft.floorH } : {})
+          }
         });
       }
-      form.addEventListener("change", (e) => { if (e.target.name === "type") fillCaps(); compute(); });
-      form.addEventListener("input", compute);
-      form.addEventListener("reset", () => setTimeout(() => { fillCaps(); compute(); }));
-      fillCaps(); compute();
+
+      /* ---------- Bước 1: hố thang ---------- */
+      const SF = { w: "#s-w", d: "#s-d", stops: "#s-stops", floorH: "#s-floorH", pit: "#s-pit", oh: "#s-oh" };
+      function readShaft() {
+        return { kind: sform.kind.value, w: $("#s-w").value, d: $("#s-d").value, stops: $("#s-stops").value, floorH: $("#s-floorH").value, pit: $("#s-pit").value, oh: $("#s-oh").value };
+      }
+      function drawShaft() {
+        const out = $("#shaft-out"), r = st.shaft;
+        if (!r?.ok) return;
+        const o = option();
+        const warn = r.warnings.length ? `<ul class="tool-warn">${r.warnings.map((w) => `<li class="${w.level === "high" ? "is-high" : ""}">${icon("alert")}<span>${esc(w.t)}</span></li>`).join("")}</ul>` : "";
+        out.innerHTML = `
+<div class="shaft-head"><h3>Có ${r.options.length} phương án cabin phù hợp</h3><p class="caption">Kết quả sơ bộ theo số đo quý khách nhập. Fuji ATS kiểm tra lại khi khảo sát.</p></div>
+${warn}
+<div class="shaft-draw">
+  <figure><figcaption>Mặt bằng hố thang</figcaption>${window.FujiCabin.shaftPlan(r, o)}</figure>
+  <figure><figcaption>Mặt cắt đứng</figcaption>${window.FujiCabin.shaftSection(r)}</figure>
+</div>
+<fieldset class="field opt-list"><legend>Chọn phương án để áp dụng vào dự toán</legend>
+${r.options.map((x, i) => `<label class="choice opt"><input type="radio" name="opt" value="${x.id}"${x.id === o.id ? " checked" : ""}><span>
+<b>Đối trọng ${x.cw === "rear" ? "sau" : "hông"}, cửa ${esc(SC.door[x.door].name)}${i === 0 ? '<em class="tag">Gợi ý</em>' : ""}</b>
+<span class="opt-grid"><span>Cabin<strong>${x.cabW.toLocaleString("vi-VN")} × ${x.cabD.toLocaleString("vi-VN")} mm</strong></span><span>Diện tích<strong>${x.area.toLocaleString("vi-VN")} m²</strong></span><span>Tải tối thiểu<strong>${x.load.toLocaleString("vi-VN")} kg · ${x.persons} người</strong></span><span>Cửa rộng<strong>${x.doorW.toLocaleString("vi-VN")} mm</strong></span></span>
+</span></label>`).join("")}
+</fieldset>`;
+      }
+      function applyOption(scroll) {
+        const o = option(); if (!o) return;
+        setRadio("doortype", o.door);
+        if (st.shaft.kind === "glass") setRadio("shaft", "khung-thep");
+        const t = P.types[val("type")];
+        const cap = t.caps.find((c) => c >= o.load) || t.caps[t.caps.length - 1];
+        capSel.value = cap;
+        const s = st.shaft.stops;
+        if (s > Number(stopsEl.max)) stopsEl.max = Math.min(30, s);
+        stopsEl.value = s;
+        compute();
+        if (scroll) drawShaft();
+      }
+      function runShaft(fromSubmit, apply = true) {
+        const input = readShaft();
+        const t = P.types[val("type")];
+        const r = window.FujiShaft.analyze(SC, { ...input, stops: Number(input.stops), speed: typeSpeed(t) });
+        Object.entries(SF).forEach(([k, sel]) => showErr($(sel), r.errors[k] || ""));
+        st.shaftIn = input;
+        if (!r.ok) {
+          st.shaft = null;
+          if (fromSubmit) { const first = Object.keys(r.errors)[0]; $(SF[first] || "#s-w").focus(); }
+          $("#shaft-out").innerHTML = `<div class="empty"><h3>Chưa tính được phương án</h3><p class="muted">Quý khách sửa các mục báo lỗi bên trái rồi bấm “Kiểm tra hố thang”.</p></div>`;
+          compute();
+          return;
+        }
+        st.shaft = r;
+        if (!r.options.some((o) => o.id === st.optId)) st.optId = r.options[0].id;
+        drawShaft();
+        if (apply) applyOption(); else compute();
+      }
+      sform.addEventListener("submit", (e) => { e.preventDefault(); sform.dataset.done = "1"; runShaft(true); });
+      let tmr;
+      sform.addEventListener("input", () => { if (!sform.dataset.done) return; clearTimeout(tmr); tmr = setTimeout(() => runShaft(false), 350); });
+      sform.addEventListener("change", (e) => { if (e.target.name === "kind" && sform.dataset.done) runShaft(false); });
+      $("#shaft-out").addEventListener("change", (e) => { if (e.target.name === "opt") { st.optId = e.target.value; applyOption(true); $(`input[name=opt][value="${st.optId}"]`).focus(); } });
+      $("#tool-reset").addEventListener("click", () => { try { localStorage.removeItem(KEY); localStorage.removeItem("fuji-calc"); } catch { /* bỏ qua */ } location.href = "du-toan.html"; });
+
+      /* ---------- Bước 2 ---------- */
+      form.addEventListener("change", (e) => {
+        if (e.target.name === "type") { fillCaps(); if (st.shaft) runShaft(false); }
+        if (e.target.name === "stops") { $("#s-stops").value = stopsEl.value; if (st.shaft) runShaft(false); }
+        compute();
+      });
+      form.addEventListener("input", (e) => { if (e.target === stopsEl) $("#s-stops").value = stopsEl.value; compute(); });
+
+      /* Gợi ý phối vật liệu bằng AI (qua máy chủ, không gửi thông tin cá nhân). */
+      if (siteKey) {
+        $("#style-ai").hidden = false;
+        const btn = $("#ai-go"), msg = $("#ai-msg"), inp = $("#ai-style");
+        const run = async () => {
+          const text = inp.value.trim();
+          if (text.length < 3) { msg.textContent = "Quý khách nhập vài từ mô tả phong cách, ví dụ “hiện đại, tông xám”."; inp.focus(); return; }
+          btn.disabled = true; btn.textContent = "Đang gợi ý…";
+          try {
+            const res = await fetch("/api/ai/style", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.pick) throw new Error(out.error || "ai");
+            for (const g of ["wall", "wallPattern", "ceiling", "floor", "floorLayout"]) if (M[g][out.pick[g]]) setRadio(g, out.pick[g]);
+            if (P.door[out.pick.door]) $("#c-door").value = out.pick.door;
+            if (M.handrail[out.pick.handrail]) $("#m-handrail").value = out.pick.handrail;
+            compute();
+            msg.textContent = out.reason ? "Gợi ý: " + out.reason : "Đã áp dụng gợi ý. Quý khách chỉnh lại nếu chưa ưng.";
+          } catch (x) {
+            msg.textContent = x.message === "rate-limited" ? "Quý khách vừa gợi ý nhiều lần. Vui lòng thử lại sau ít phút." : "Chưa gợi ý được lúc này. Quý khách tự chọn vật liệu bên dưới.";
+          } finally { btn.disabled = false; btn.textContent = "Gợi ý phối"; }
+        };
+        btn.addEventListener("click", run);
+        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+      }
+
+      /* ---------- In / PDF ---------- */
+      $("#print-sheet-btn").addEventListener("click", () => {
+        const { v, e } = last, o = option(), r = st.shaft;
+        const sel = selFor(v), dims = o ? { cabW: o.cabW, cabD: o.cabD } : {};
+        const rows = [
+          ["Loại thang", `${P.types[v.type].name}, ${v.cap.toLocaleString("vi-VN")} kg, ${v.stops} điểm dừng`],
+          ["Xuất xứ, kiểu thang", `${P.origins[v.origin].name}; ${P.machine[v.machine].name}`],
+          ["Cửa", `${P.doorType[v.doortype].name}, ${P.door[v.door].name.toLowerCase()}, ${P.frame[v.frame].name.toLowerCase()}`],
+          ["Đối trọng", P.counterweight[v.cw].name],
+          ["Vật liệu cabin", `Vách ${M.wall[v.wall].name.toLowerCase()} (${M.wallPattern[v.wallPattern].name.toLowerCase()}); trần ${M.ceiling[v.ceiling].name.toLowerCase()}; sàn ${M.floor[v.floor].name.toLowerCase()}, ${M.floorLayout[v.floorLayout].name.toLowerCase()}; ${M.handrail[v.handrail].name.toLowerCase()}`],
+          ["Tùy chọn", v.extras.map((k) => P.extras[k].name).join(", ") || "Không"],
+          o && ["Hố thang", shaftText()]
+        ].filter(Boolean);
+        const today = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+        $("#print-sheet").innerHTML = `
+<header class="ps-head"><img src="assets/img/logo-mark.png" alt="" width="52" height="40"><div><strong>${esc(C.name)}</strong><span>${esc(C.address)} · ${esc(C.phones[0].label)} · ${esc(C.email)}</span></div></header>
+<h1>Phương án sơ bộ và dự toán tham khảo</h1>
+<p class="ps-date">Ngày lập: ${today}</p>
+${o ? `<div class="ps-draw"><figure>${window.FujiCabin.shaftPlan(r, o)}<figcaption>Mặt bằng hố thang</figcaption></figure><figure>${window.FujiCabin.shaftSection(r)}<figcaption>Mặt cắt đứng</figcaption></figure></div>` : ""}
+<div class="ps-draw ps-draw--cabin"><figure>${window.FujiCabin.cabin(sel, dims)}<figcaption>Cabin (minh họa)</figcaption></figure><figure>${window.FujiCabin.floorPlan(sel, dims)}<figcaption>Mặt sàn</figcaption></figure></div>
+<table class="ps-table">${rows.map(([k, x]) => `<tr><th>${esc(k)}</th><td>${esc(x)}</td></tr>`).join("")}</table>
+<table class="ps-table ps-cost">${e.lines.map(([k, x]) => `<tr><td>${esc(k)}</td><td>${x < 0 ? "−" : ""}${money(Math.abs(x))}</td></tr>`).join("")}<tr class="ps-total"><td>Dự toán tham khảo</td><td>≈ ${money(e.total)} (khoảng ${money(e.lo)} – ${money(e.hi)})</td></tr></table>
+<p class="ps-note">Giá tham khảo, chờ Fuji ATS xác nhận; chưa gồm VAT và chi phí xây hố thang. Hình vẽ là minh họa sơ bộ. Phương án, tải trọng và giá chính thức do Fuji ATS chốt sau khảo sát.</p>`;
+        window.print();
+      });
+
+      /* ---------- Khởi tạo ---------- */
+      fillCaps(c0.cap);
+      if (c0.stops) stopsEl.value = Math.min(Number(stopsEl.max), c0.stops);
+      $("#s-stops").value = stopsEl.value;
+      if (st.shaftIn) {
+        const s = st.shaftIn;
+        const k = $$("input[name=kind]", sform).find((x) => x.value === s.kind); if (k) k.checked = true;
+        for (const f of ["w", "d", "stops", "floorH", "pit", "oh"]) if (s[f] != null) $("#s-" + f).value = s[f];
+        if (s.w && s.d) { sform.dataset.done = "1"; runShaft(false, false); }
+      }
+      compute();
+    },
+
+    guide() {
+      const SC = D.shaft, FC = window.FujiCabin, FS = window.FujiShaft;
+      if (SC && FC && FS) {
+        const r = FS.analyze(SC, { kind: "concrete", w: 1600, d: 1600, stops: 5, floorH: 3300, pit: 1200, oh: 3700, speed: 1 });
+        if (r.ok) {
+          const o = r.options.find((x) => x.cw === "rear" && x.door === "co2") || r.options[0];
+          $("#fig-plan").insertAdjacentHTML("afterbegin", FC.shaftPlan(r, o));
+          $("#fig-section").insertAdjacentHTML("afterbegin", FC.shaftSection(r));
+        }
+      }
+      const items = [
+        "Có bản vẽ kỹ thuật hố thang do Fuji ATS cung cấp, đã đối chiếu với bản vẽ kiến trúc.",
+        "Giếng thang thẳng, đúng kích thước lòng thông thủy, đã trát hoàn thiện.",
+        "PIT khô, đã chống thấm, đáy phẳng.",
+        "OH đủ chiều cao, có móc treo ở trần giếng.",
+        "Lỗ cửa tầng đúng kích thước, đã đánh dấu cốt hoàn thiện sàn từng tầng.",
+        "Có nguồn điện riêng, aptomat và tiếp địa cho thang.",
+        "Giếng sạch, không có vật liệu thừa, có lối vận chuyển thiết bị vào công trình."
+      ];
+      $("#checklist").innerHTML = items.map((t) => `<li>${icon("check")}<span>${esc(t)}</span></li>`).join("");
+    },
+
+    lookup() {
+      const form = $("#lookup-form"), out = $("#lookup-result");
+      const STEPS = [["signed", "Ký hợp đồng"], ["production", "Sản xuất, nhập thiết bị"], ["installing", "Lắp đặt"], ["inspection", "Kiểm định"], ["handed_over", "Bàn giao, bảo hành"]];
+      const fmt = (d) => d ? fmtDate(String(d).slice(0, 10)) : "";
+      protectForm(form);
+      setupForm(form, async (d) => {
+        if (!siteKey) {
+          showResult(out, `<div class="status status--info"><p><strong>Chức năng tra cứu chưa mở trên trang này</strong></p><p>Quý khách vui lòng gọi hotline để được báo tiến độ.</p><div class="btn-row">${callBtn()}</div></div>`);
+          return;
+        }
+        const btn = $("button[type=submit]", form);
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/lookup", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ code: d.code, phone: d.phone, website: d.website || "", turnstile: await turnstileToken(form) }) });
+          const r = await res.json().catch(() => ({}));
+          if (res.status === 429) return showResult(out, limitedHtml());
+          if (res.status === 422 && r.errors) return showServerErrors(form, r.errors);
+          if (!res.ok || !r.status) {
+            return showResult(out, `<div class="status status--info"><p><strong>Không tìm thấy công trình</strong></p><p>Mã công trình hoặc số điện thoại chưa khớp. Quý khách kiểm tra lại mã in trên hợp đồng, hoặc gọi hotline.</p><div class="btn-row">${callBtn()}</div></div>`);
+          }
+          const idx = STEPS.findIndex(([k]) => k === r.status);
+          const steps = r.status === "cancelled"
+            ? `<p>Hợp đồng đã dừng. Quý khách liên hệ Fuji ATS nếu cần thêm thông tin.</p>`
+            : `<ol class="track-steps">${STEPS.map(([k, t], i) => `<li class="${i < idx ? "is-done" : i === idx ? "is-now" : ""}">${esc(t)}${i === idx ? '<span class="sr-only"> (bước hiện tại)</span>' : ""}</li>`).join("")}</ol>`;
+          const maint = r.nextMaintenance
+            ? `<p>Lần bảo trì tiếp theo: <strong>${esc(fmt(r.nextMaintenance))}</strong>. Kỹ thuật viên Fuji ATS gọi trước khi đến.</p>`
+            : r.status === "handed_over" ? "<p>Lịch bảo trì đang được cập nhật.</p>" : "";
+          showResult(out, `<div class="panel"><h2>Công trình ${esc(r.code)}</h2>${r.summary ? `<p class="muted">${esc(r.summary)}</p>` : ""}${steps}${maint}<p class="caption">Cập nhật ngày ${esc(new Date(r.updated).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }))}.</p></div>`);
+        } catch {
+          showResult(out, `<div class="status status--info"><p><strong>Chưa kết nối được máy chủ</strong></p><p>Quý khách thử lại sau, hoặc gọi hotline.</p><div class="btn-row">${callBtn()}</div></div>`);
+        } finally {
+          btn.disabled = false;
+          const id = widgets.get(form);
+          if (id !== undefined && window.turnstile) window.turnstile.reset(id);
+        }
+      });
     },
 
     quote() {
@@ -537,10 +828,12 @@
       if (params.get("from") === "calc" && calc) {
         form.service.value = map["lap-dat"];
         form.stops.value = calc.stops;
+        const text = `${calc.type} ${calc.cap}, ${calc.stops} điểm dừng, ${calc.origin}, ${calc.machine}; cửa ${calc.doorType || "-"}, ${calc.door}, ${calc.frame || ""}; ${calc.cw || ""}; ${calc.shaft}; vật liệu: ${calc.materials || calc.cabin}; tùy chọn: ${calc.extras}; khu vực: ${calc.region}.${calc.shaftText ? " " + calc.shaftText + "." : ""} Dự toán tham khảo: ${calc.estimate}.`;
         const box = $("#calc-summary");
         box.hidden = false;
-        box.innerHTML = `<p><strong>Cấu hình từ công cụ dự toán</strong></p><p>${esc(calc.type)} ${esc(calc.cap)}, ${calc.stops} điểm dừng, ${esc(calc.origin)}, ${esc(calc.machine)}, cabin ${esc(calc.cabin)}. Dự toán tham khảo: ${esc(calc.estimate)}.</p>`;
-        form.note.value = `Cấu hình dự toán: ${calc.type} ${calc.cap}, ${calc.stops} điểm dừng, ${calc.origin}, ${calc.machine}, cabin ${calc.cabin}, ${calc.door}, ${calc.shaft}; tùy chọn: ${calc.extras}; khu vực: ${calc.region}. Dự toán tham khảo: ${calc.estimate}.`;
+        box.innerHTML = `<p><strong>Cấu hình từ công cụ dự toán</strong></p><p>${esc(text)}</p><p><a class="text-link" href="du-toan.html">Sửa cấu hình</a></p>`;
+        form.calc.value = text.slice(0, 2900);
+        if (calc.cfg) form.cfg.value = JSON.stringify(calc.cfg).slice(0, 1900);
       }
       protectForm(form);
       setupForm(form, (d) => deliver(form, "quote", d, $("#quote-result"), {
@@ -549,7 +842,7 @@
 <div class="btn-row">${callBtn()}</div></div>`,
         fallback: () => {
           const code = "FA" + Date.now().toString(36).toUpperCase().slice(-6);
-          const body = `Mã yêu cầu: ${code}\nHọ tên: ${d.name}\nĐiện thoại: ${d.phone}\nLoại công trình: ${d.building}\nNhu cầu: ${d.service}\nSố tầng: ${d.stops || "-"}\nGhi chú: ${d.note || "-"}`;
+          const body = `Mã yêu cầu: ${code}\nHọ tên: ${d.name}\nĐiện thoại: ${d.phone}\nLoại công trình: ${d.building}\nNhu cầu: ${d.service}\nSố tầng: ${d.stops || "-"}\nGhi chú: ${d.note || "-"}${d.calc ? "\nCấu hình dự toán: " + d.calc : ""}`;
           return `<div class="status status--info"><p><strong>Chưa gửi được yêu cầu qua website</strong></p>
 <p>Quý khách bấm “Gửi qua email” (nội dung đã soạn sẵn) để gửi yêu cầu ${code}, hoặc gọi hotline để được tư vấn ngay.</p>
 <div class="btn-row"><a class="btn" href="${mailto("Yêu cầu báo giá thang máy - " + code, body)}">${icon("mail")}Gửi qua email</a>
